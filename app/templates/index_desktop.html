@@ -35,7 +35,8 @@
         </button>
 
         <div class="text-center">
-            <img src="{{ url_for('static', filename=settings.logo_url if (settings and settings.logo_url and settings.logo_url not in ['img/card_bg.jpg', 'img/logo.jpg']) else 'img/logo.png') }}" alt="Jackiecutz Logo" class="h-52 sm:h-64 md:h-72 lg:h-80 w-auto mx-auto object-contain">
+            <img src="{{ url_for('static', filename=settings.logo_url if (settings and settings.logo_url and settings.logo_url not in ['img/logo.png', 'img/logo.jpg']) else 'img/card_bg.jpg') }}" alt="Jackiecutz Logo" class="h-44 sm:h-56 md:h-64 lg:h-72 w-auto mx-auto object-contain">
+        </div>
             <p class="text-[10px] text-zinc-400 font-medium tracking-wide mt-1">{{ settings.header_subtitle if (settings and settings.header_subtitle) else 'Ivonne Gonzalez • Divine Salon Suite 105' }}</p>
         </div>
 
