@@ -34,8 +34,8 @@ def index():
     products = []
     staff = []
     try:
-        from app.models import Service, Product, Staff
-        services = Service.query.all()
+        from app.models import ServiceCatalog, Product, Staff
+        services = ServiceCatalog.query.all()
         products = Product.query.all()
         staff = Staff.query.all()
     except Exception as e:
@@ -240,8 +240,8 @@ def booking():
     staff = []
     products = []
     try:
-        from app.models import Service, Staff, Product
-        services = Service.query.all()
+        from app.models import ServiceCatalog, Staff, Product
+        services = ServiceCatalog.query.all()
         staff = Staff.query.all()
         products = Product.query.all()
     except Exception as e:
@@ -313,8 +313,8 @@ def stylist_dashboard():
         print(f"User query error: {e}")
 
     try:
-        from app.models import Service, Product
-        services = Service.query.all()
+        from app.models import ServiceCatalog, Product
+        services = ServiceCatalog.query.all()
         products = Product.query.all()
     except Exception as e:
         print(f"Service/Product query error: {e}")
@@ -420,29 +420,17 @@ def add_service():
     name = request.form.get('name', '').strip()
     category = request.form.get('category', '').strip()
     price_min = request.form.get('price_min', 0.0)
-    price_max = request.form.get('price_max', None)
-    duration = request.form.get('duration', 30)
-    required_role = request.form.get('required_role', 'Stylist')
-    
-    image_url = None
-    if 'image' in request.files:
-        file = request.files['image']
-        if file and allowed_file(file.filename):
-            filename = secure_filename(file.filename)
-            filepath = os.path.join(UPLOAD_FOLDER, filename)
-            file.save(filepath)
-            image_url = f'img/uploads/{filename}'
+    price_max = request.form.get('price_max', '').strip()
+    required_role = request.form.get('required_role', 'Any')
 
     try:
-        from app.models import Service
-        new_svc = Service(
+        from app.models import ServiceCatalog
+        new_svc = ServiceCatalog(
             name=name,
             category=category,
             price_min=float(price_min) if price_min else 0.0,
             price_max=float(price_max) if price_max else None,
-            duration=int(duration) if duration else 30,
-            required_role=required_role,
-            image_url=image_url
+            required_role=required_role
         )
         db.session.add(new_svc)
         db.session.commit()
@@ -459,17 +447,19 @@ def add_service():
 def edit_service():
     service_id = request.form.get('service_id')
     try:
-        from app.models import Service
-        svc = Service.query.get(service_id)
+        from app.models import ServiceCatalog
+        svc = ServiceCatalog.query.get(service_id)
         if svc:
-            if request.form.get('name'): svc.name = request.form.get('name').strip()
-            if request.form.get('category'): svc.category = request.form.get('category').strip()
-            if request.form.get('price_min'): svc.price_min = float(request.form.get('price_min'))
-            if request.form.get('price_max'): 
-                pmax = request.form.get('price_max').strip()
-                svc.price_max = float(pmax) if pmax else None
-            if request.form.get('duration'): svc.duration = int(request.form.get('duration'))
-            if request.form.get('required_role'): svc.required_role = request.form.get('required_role')
+            if request.form.get('name'):
+                svc.name = request.form.get('name').strip()
+            if request.form.get('category'):
+                svc.category = request.form.get('category').strip()
+            if request.form.get('price_min'):
+                svc.price_min = float(request.form.get('price_min'))
+            pmax = request.form.get('price_max', '').strip()
+            svc.price_max = float(pmax) if pmax else None
+            if request.form.get('required_role'):
+                svc.required_role = request.form.get('required_role')
             
             db.session.commit()
             flash('Service catalog updated successfully!', 'success')
@@ -484,8 +474,8 @@ def edit_service():
 @main_bp.route('/delete_service/<int:service_id>', methods=['POST'])
 def delete_service(service_id):
     try:
-        from app.models import Service
-        svc = Service.query.get(service_id)
+        from app.models import ServiceCatalog
+        svc = ServiceCatalog.query.get(service_id)
         if svc:
             db.session.delete(svc)
             db.session.commit()
@@ -500,29 +490,40 @@ def delete_service(service_id):
 @main_bp.route('/seed_services')
 def seed_services():
     try:
-        from app.models import Service
+        from app.models import ServiceCatalog
         
         ivonne_menu = [
-            {"name": "Signature Haircut & Style", "category": "Haircuts", "price_min": 35.00, "duration": 45, "required_role": "Master Stylist"},
-            {"name": "Beard Trim & Hot Towel Treatment", "category": "Barbering", "price_min": 25.00, "duration": 30, "required_role": "Barber"},
-            {"name": "VIP Haircut & Beard Combination", "category": "Combos", "price_min": 55.00, "duration": 60, "required_role": "Master Stylist"},
-            {"name": "Women's Trim & Blowout", "category": "Styling", "price_min": 45.00, "duration": 45, "required_role": "Master Stylist"},
-            {"name": "Full Color & Highlights", "category": "Color", "price_min": 85.00, "duration": 120, "required_role": "Master Stylist"},
-            {"name": "Kids Cut (12 & Under)", "category": "Haircuts", "price_min": 25.00, "duration": 30, "required_role": "Stylist"}
+            # Men's Services
+            {"category": "Men's Services", "name": "Kids Haircut 10yr and under", "price_min": 20.00, "price_max": None, "required_role": "Barber"},
+            {"category": "Men's Services", "name": "Mens Haircut", "price_min": 25.00, "price_max": None, "required_role": "Barber"},
+            {"category": "Men's Services", "name": "Beard Detail", "price_min": 10.00, "price_max": None, "required_role": "Barber"},
+            {"category": "Men's Services", "name": "Shampoo", "price_min": 5.00, "price_max": None, "required_role": "Barber"},
+            {"category": "Men's Services", "name": "Mini Facial", "price_min": 5.00, "price_max": None, "required_role": "Barber"},
+
+            # Women Services
+            {"category": "Women Services", "name": "Kids Haircut 10yr and under", "price_min": 25.00, "price_max": None, "required_role": "Stylist"},
+            {"category": "Women Services", "name": "Women Haircut", "price_min": 30.00, "price_max": None, "required_role": "Stylist"},
+            {"category": "Women Services", "name": "Blow out", "price_min": 30.00, "price_max": 50.00, "required_role": "Stylist"},
+            {"category": "Women Services", "name": "Shampoo", "price_min": 10.00, "price_max": None, "required_role": "Stylist"},
+            {"category": "Women Services", "name": "Mini Facial", "price_min": 5.00, "price_max": None, "required_role": "Stylist"},
+            {"category": "Women Services", "name": "Botox Hair Treatment", "price_min": 100.00, "price_max": 180.00, "required_role": "Master Stylist"},
+            {"category": "Women Services", "name": "Color", "price_min": 85.00, "price_max": 200.00, "required_role": "Master Stylist"},
+            {"category": "Women Services", "name": "Makeup", "price_min": 45.00, "price_max": 100.00, "required_role": "Stylist"},
+            {"category": "Women Services", "name": "Eyelash Clusters", "price_min": 25.00, "price_max": None, "required_role": "Stylist"},
+            {"category": "Women Services", "name": "Hairstyles", "price_min": 40.00, "price_max": 100.00, "required_role": "Stylist"},
+
+            # Wax Services
+            {"category": "Wax Services", "name": "Eyebrows", "price_min": 10.00, "price_max": None, "required_role": "Stylist"},
+            {"category": "Wax Services", "name": "Lip", "price_min": 7.00, "price_max": None, "required_role": "Stylist"},
+            {"category": "Wax Services", "name": "Ears", "price_min": 10.00, "price_max": None, "required_role": "Stylist"},
+            {"category": "Wax Services", "name": "Chin", "price_min": 5.00, "price_max": None, "required_role": "Stylist"},
         ]
         
         added_count = 0
         for item in ivonne_menu:
-            existing = Service.query.filter_by(name=item["name"]).first()
+            existing = ServiceCatalog.query.filter_by(category=item["category"], name=item["name"]).first()
             if not existing:
-                new_svc = Service(
-                    name=item["name"],
-                    category=item["category"],
-                    price_min=item["price_min"],
-                    duration=item["duration"],
-                    required_role=item["required_role"]
-                )
-                db.session.add(new_svc)
+                db.session.add(ServiceCatalog(**item))
                 added_count += 1
 
         db.session.commit()
