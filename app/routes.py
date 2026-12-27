@@ -23,6 +23,17 @@ ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+
+def get_site_settings():
+    from app.models import SiteSettings
+    db.create_all()
+    settings = SiteSettings.query.first()
+    if not settings:
+        settings = SiteSettings()
+        db.session.add(settings)
+        db.session.commit()
+    return settings
+
 # ==========================================
 # 0. PUBLIC BOOKING WEBSITE
 # ==========================================
@@ -33,15 +44,17 @@ def index():
     services = []
     products = []
     staff = []
+    settings = None
     try:
         from app.models import ServiceCatalog, Product, Staff
         services = ServiceCatalog.query.all()
         products = Product.query.all()
         staff = Staff.query.all()
+        settings = get_site_settings()
     except Exception as e:
         print(f"Index query fallback: {e}")
 
-    return render_template('index_desktop.html', services=services, products=products, staff=staff)
+    return render_template('index_desktop.html', services=services, products=products, staff=staff, settings=settings)
 
 # ==========================================
 # 1. AUTH & ENTRY ROUTES
@@ -298,6 +311,7 @@ def stylist_dashboard():
     products = []
     clients = []
     staff = []
+    settings = None
     
     today_revenue = 0.0
     gross_revenue = 0.0
@@ -343,11 +357,17 @@ def stylist_dashboard():
     except Exception as e:
         print(f"Expense query error: {e}")
 
+    try:
+        settings = get_site_settings()
+    except Exception as e:
+        print(f"SiteSettings query error: {e}")
+
     net_income = max(0.0, gross_revenue - total_overhead)
     revpash = (today_revenue / 8.0) if today_revenue > 0 else 0.0
 
     return render_template(
         'dashboard.html', 
+        settings=settings,
         bank=mock_bank,
         zip_counts=mock_zip_counts,
         services=services,
@@ -587,7 +607,7 @@ def rate_visit():
     return render_template('rate_visit.html')
 
 # ==========================================
-# 7. CAMPAIGN ENGINE
+# 7. CAMPAIGN ENGINE & SITE SETTINGS
 # ==========================================
 
 @main_bp.route('/send_email_blast', methods=['POST'])
@@ -596,7 +616,58 @@ def send_email_blast():
     return redirect(url_for('main.stylist_dashboard', _anchor='clients'))
 
 
+@main_bp.route('/update_site_settings', methods=['POST'])
+@login_required
+def update_site_settings():
+    if not getattr(current_user, 'is_admin', False):
+        flash('Admin access required to update site branding and hours.', 'danger')
+        return redirect(url_for('main.stylist_dashboard', _anchor='indexmanager'))
+
+    settings = get_site_settings()
+    settings.header_subtitle = request.form.get('header_subtitle', settings.header_subtitle).strip()
+    settings.hours_col1_days = request.form.get('hours_col1_days', settings.hours_col1_days).strip()
+    settings.hours_col1_time = request.form.get('hours_col1_time', settings.hours_col1_time).strip()
+    settings.hours_col2_days = request.form.get('hours_col2_days', settings.hours_col2_days).strip()
+    settings.hours_col2_time = request.form.get('hours_col2_time', settings.hours_col2_time).strip()
+    settings.hours_col2_note = request.form.get('hours_col2_note', settings.hours_col2_note).strip()
+    settings.hours_col3_days = request.form.get('hours_col3_days', settings.hours_col3_days).strip()
+    settings.hours_col3_time = request.form.get('hours_col3_time', settings.hours_col3_time).strip()
+    settings.hours_col4_days = request.form.get('hours_col4_days', settings.hours_col4_days).strip()
+    settings.hours_col4_time = request.form.get('hours_col4_time', settings.hours_col4_time).strip()
+
+    if 'logo_file' in request.files:
+        file = request.files['logo_file']
+        if file and file.filename and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            file.save(os.path.join(UPLOAD_FOLDER, filename))
+            settings.logo_url = f'img/uploads/{filename}'
+
+    db.session.commit()
+    flash('Header logo and Hours of Operation updated live!', 'success')
+    return redirect(url_for('main.stylist_dashboard', _anchor='indexmanager'))
+
+
 @main_bp.route('/update_campaign', methods=['POST'])
+@login_required
 def update_campaign():
+    if not getattr(current_user, 'is_admin', False):
+        flash('Admin access required to update campaign announcements.', 'danger')
+        return redirect(url_for('main.stylist_dashboard', _anchor='indexmanager'))
+
+    settings = get_site_settings()
+    settings.campaign_title = request.form.get('campaign_title', '').strip()
+    settings.campaign_badge = request.form.get('campaign_badge', '').strip()
+    settings.campaign_desc = request.form.get('campaign_desc', '').strip()
+    settings.bulletin_1 = request.form.get('bulletin_1', '').strip()
+    settings.bulletin_2 = request.form.get('bulletin_2', '').strip()
+
+    if 'campaign_banner' in request.files:
+        file = request.files['campaign_banner']
+        if file and file.filename and allowed_file(file.filename):
+            filename = secure_filename(file.filename)
+            file.save(os.path.join(UPLOAD_FOLDER, filename))
+            settings.campaign_banner_url = f'img/uploads/{filename}'
+
+    db.session.commit()
     flash('Campaign Ad and Homepage Bulletin updated live!', 'success')
     return redirect(url_for('main.stylist_dashboard', _anchor='indexmanager'))

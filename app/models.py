@@ -103,3 +103,29 @@ class Expense(db.Model):
     amount = db.Column(db.Float, nullable=False, default=0.0)
     timestamp = db.Column(db.DateTime, default=datetime.utcnow)
     location_id = db.Column(db.Integer, default=1)
+
+
+class SiteSettings(db.Model):
+    __tablename__ = 'site_settings'
+    id = db.Column(db.Integer, primary_key=True)
+    logo_url = db.Column(db.String(255), default='img/logo.png')
+    header_subtitle = db.Column(db.String(255), default='Ivonne Gonzalez • Divine Salon Suite 105')
+
+    # Hours of Operation
+    hours_col1_days = db.Column(db.String(100), default='SUNDAY – MONDAY')
+    hours_col1_time = db.Column(db.String(100), default='CLOSED')
+    hours_col2_days = db.Column(db.String(100), default='TUESDAY')
+    hours_col2_time = db.Column(db.String(100), default='10:00 AM – 6:00 PM')
+    hours_col2_note = db.Column(db.String(100), default='(BY APPOINTMENT)')
+    hours_col3_days = db.Column(db.String(100), default='WEDNESDAY – THURSDAY')
+    hours_col3_time = db.Column(db.String(100), default='10:00 AM – 6:00 PM')
+    hours_col4_days = db.Column(db.String(100), default='FRIDAY – SATURDAY')
+    hours_col4_time = db.Column(db.String(100), default='10:00 AM – 7:00 PM')
+
+    # Campaign & Bulletin
+    campaign_badge = db.Column(db.String(100), nullable=True)
+    campaign_title = db.Column(db.String(200), nullable=True)
+    campaign_desc = db.Column(db.Text, nullable=True)
+    bulletin_1 = db.Column(db.String(255), nullable=True)
+    bulletin_2 = db.Column(db.String(255), nullable=True)
+    campaign_banner_url = db.Column(db.String(255), nullable=True)

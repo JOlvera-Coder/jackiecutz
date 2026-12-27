@@ -35,8 +35,8 @@
         </button>
 
         <div class="text-center">
-            <img src="{{ url_for('static', filename='img/card_bg.jpg') }}" alt="Jackiecutz Logo" class="h-16 mx-auto object-contain">
-            <p class="text-[10px] text-zinc-400 font-medium tracking-wide mt-1">Ivonne Gonzalez • Divine Salon Suite 105</p>
+            <img src="{{ url_for('static', filename=settings.logo_url if (settings and settings.logo_url and settings.logo_url not in ['img/card_bg.jpg', 'img/logo.jpg']) else 'img/logo.png') }}" alt="Jackiecutz Logo" class="h-52 sm:h-64 md:h-72 lg:h-80 w-auto mx-auto object-contain">
+            <p class="text-[10px] text-zinc-400 font-medium tracking-wide mt-1">{{ settings.header_subtitle if (settings and settings.header_subtitle) else 'Ivonne Gonzalez • Divine Salon Suite 105' }}</p>
         </div>
 
         <div>
@@ -58,21 +58,23 @@
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
             <div class="bg-[#fffee0] p-3 rounded-2xl border border-zinc-800 flex flex-col justify-center">
-                <p class="text-[11px] font-black uppercase text-black">Sunday – Monday</p>
-                <p class="text-xs font-bold text-red-700 mt-0.5 uppercase tracking-wider">Closed</p>
+                <p class="text-[11px] font-black uppercase text-black">{{ settings.hours_col1_days if (settings and settings.hours_col1_days) else 'Sunday – Monday' }}</p>
+                <p class="text-xs font-bold text-red-700 mt-0.5 uppercase tracking-wider">{{ settings.hours_col1_time if (settings and settings.hours_col1_time) else 'Closed' }}</p>
             </div>
             <div class="bg-[#fffee0] p-3 rounded-2xl border border-zinc-800 flex flex-col justify-center">
-                <p class="text-[11px] font-black uppercase text-black">Tuesday</p>
-                <p class="text-xs font-bold text-black mt-0.5">10:00 AM – 6:00 PM</p>
-                <p class="text-[9px] text-zinc-600 font-semibold uppercase tracking-wider">(By Appointment)</p>
+                <p class="text-[11px] font-black uppercase text-black">{{ settings.hours_col2_days if (settings and settings.hours_col2_days) else 'Tuesday' }}</p>
+                <p class="text-xs font-bold text-black mt-0.5">{{ settings.hours_col2_time if (settings and settings.hours_col2_time) else '10:00 AM – 6:00 PM' }}</p>
+                {% if not settings or settings.hours_col2_note %}
+                <p class="text-[9px] text-zinc-600 font-semibold uppercase tracking-wider">{{ settings.hours_col2_note if settings else '(By Appointment)' }}</p>
+                {% endif %}
             </div>
             <div class="bg-[#fffee0] p-3 rounded-2xl border border-zinc-800 flex flex-col justify-center">
-                <p class="text-[11px] font-black uppercase text-black">Wednesday – Thursday</p>
-                <p class="text-xs font-bold text-black mt-0.5">10:00 AM – 6:00 PM</p>
+                <p class="text-[11px] font-black uppercase text-black">{{ settings.hours_col3_days if (settings and settings.hours_col3_days) else 'Wednesday – Thursday' }}</p>
+                <p class="text-xs font-bold text-black mt-0.5">{{ settings.hours_col3_time if (settings and settings.hours_col3_time) else '10:00 AM – 6:00 PM' }}</p>
             </div>
             <div class="bg-[#fffee0] p-3 rounded-2xl border border-zinc-800 flex flex-col justify-center">
-                <p class="text-[11px] font-black uppercase text-black">Friday – Saturday</p>
-                <p class="text-xs font-bold text-black mt-0.5">10:00 AM – 7:00 PM</p>
+                <p class="text-[11px] font-black uppercase text-black">{{ settings.hours_col4_days if (settings and settings.hours_col4_days) else 'Friday – Saturday' }}</p>
+                <p class="text-xs font-bold text-black mt-0.5">{{ settings.hours_col4_time if (settings and settings.hours_col4_time) else '10:00 AM – 7:00 PM' }}</p>
             </div>
         </div>
     </section>
