@@ -162,15 +162,22 @@ def login_desktop():
     if request.method == 'POST':
         identifier = request.form.get('login_identifier', '').strip()
         password = request.form.get('password', '')
+        remember = bool(request.form.get('remember'))
+        ident_lower = identifier.lower()
+        digits_only = ''.join(ch for ch in identifier if ch.isdigit())
 
-        user = User.query.filter(
-            (User.username == identifier) |
-            (User.email == identifier) |
-            (User.phone == identifier)
-        ).first()
+        filters = [
+            func.lower(User.username) == ident_lower,
+            func.lower(User.email) == ident_lower,
+            User.phone == identifier,
+        ]
+        if digits_only:
+            filters.append(User.phone == digits_only)
+
+        user = User.query.filter(or_(*filters)).first()
 
         if user and user.password_hash and check_password_hash(user.password_hash, password):
-            login_user(user)
+            login_user(user, remember=remember)
             flash('Login successful! Welcome back.', 'success')
             return redirect(url_for('main.index', _anchor='booking-section'))
         else:
