@@ -12,6 +12,7 @@ from werkzeug.utils import secure_filename
 from flask_mail import Message
 from app.models import User
 from app import db, mail
+from sqlalchemy import func, or_
 
 main_bp = Blueprint('main', __name__)
 
