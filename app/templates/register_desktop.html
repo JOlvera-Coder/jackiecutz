@@ -2,24 +2,24 @@
 
 {% block content %}
 <div class="bg-black text-white px-4 pt-4 pb-10 flex flex-col items-center">
-    <div class="w-full max-w-lg bg-zinc-950 border border-[#e6c280]/40 rounded-3xl p-6 space-y-4 shadow-[0_0_30px_rgba(230,194,128,0.15)]">
+    <div class="w-full max-w-lg bg-zinc-950 border-2 border-[#f7e3af]/60 rounded-[28px] p-6 space-y-4 shadow-[0_0_30px_rgba(247,227,175,0.15)]">
 
         <!-- BACK TO DESKTOP INDEX BUTTON -->
-        <div class="border-b border-zinc-900 pb-3">
-            <a href="{{ url_for('main.index') }}#booking-section" class="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#f7e3af] hover:underline">
+        <div class="border-b border-zinc-800/80 pb-3">
+            <a href="{{ url_for('main.index') }}#booking-section" class="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#f7e3af] gold-glow hover:underline">
                 &larr; Back to Main Website
             </a>
         </div>
 
         <div class="text-center space-y-1">
-            <h2 class="text-base font-black uppercase tracking-widest text-[#f7e3af]">Create Client Account</h2>
-            <p class="text-xs text-zinc-400">Register to save your booking history and confirm your spot</p>
+            <h2 class="text-base font-black uppercase tracking-widest text-[#f7e3af] gold-glow">Create Client Account</h2>
+            <p class="text-xs text-zinc-200">Register to save your booking history and confirm your spot</p>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="p-3 text-xs rounded-xl border text-center font-bold {% if category == 'danger' %}bg-red-950/60 border-red-800 text-red-300{% else %}bg-amber-950/60 border-amber-800 text-amber-300{% endif %}">
+                    <div class="p-2.5 rounded-xl text-xs text-center border font-medium {% if category == 'success' %}bg-emerald-500/10 border-emerald-500/30 text-emerald-400{% else %}bg-rose-500/10 border-rose-500/30 text-rose-400{% endif %}">
                         {{ message }}
                     </div>
                 {% endfor %}
@@ -29,46 +29,46 @@
         <form id="register-desktop-form" method="POST" action="{{ url_for('main.register_desktop') }}" autocomplete="on" class="space-y-3.5">
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label for="desktop_first_name" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">First Name</label>
+                    <label for="desktop_first_name" class="block text-[10px] font-black text-[#f7e3af] gold-glow uppercase tracking-wider mb-1">First Name</label>
                     <input id="desktop_first_name" type="text" name="first_name" required autocomplete="given-name" placeholder="First Name"
-                           class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
+                           class="w-full px-3 py-2.5 bg-[#fffde8] text-zinc-900 font-semibold rounded-xl border-2 border-[#f7e3af] text-xs placeholder-zinc-400 focus:outline-none">
                 </div>
                 <div>
-                    <label for="desktop_last_name" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Last Name</label>
+                    <label for="desktop_last_name" class="block text-[10px] font-black text-[#f7e3af] gold-glow uppercase tracking-wider mb-1">Last Name</label>
                     <input id="desktop_last_name" type="text" name="last_name" required autocomplete="family-name" placeholder="Last Name"
-                           class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
+                           class="w-full px-3 py-2.5 bg-[#fffde8] text-zinc-900 font-semibold rounded-xl border-2 border-[#f7e3af] text-xs placeholder-zinc-400 focus:outline-none">
                 </div>
             </div>
 
             <div>
-                <label for="desktop_username" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Username</label>
+                <label for="desktop_username" class="block text-[10px] font-black text-[#f7e3af] gold-glow uppercase tracking-wider mb-1">Username</label>
                 <input id="desktop_username" type="text" name="username" required autocomplete="username" placeholder="Choose a username"
-                       class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
+                       class="w-full px-4 py-2.5 bg-[#fffde8] text-zinc-900 font-semibold rounded-xl border-2 border-[#f7e3af] text-xs placeholder-zinc-400 focus:outline-none">
             </div>
 
             <div>
-                <label for="desktop_email" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Email Address</label>
+                <label for="desktop_email" class="block text-[10px] font-black text-[#f7e3af] gold-glow uppercase tracking-wider mb-1">Email Address</label>
                 <input id="desktop_email" type="email" name="email" required autocomplete="email" placeholder="name@example.com"
-                       class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
+                       class="w-full px-4 py-2.5 bg-[#fffde8] text-zinc-900 font-semibold rounded-xl border-2 border-[#f7e3af] text-xs placeholder-zinc-400 focus:outline-none">
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label for="desktop_phone" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Phone Number</label>
+                    <label for="desktop_phone" class="block text-[10px] font-black text-[#f7e3af] gold-glow uppercase tracking-wider mb-1">Phone Number</label>
                     <input id="desktop_phone" type="tel" name="phone" required autocomplete="tel" placeholder="(832) 000-0000"
-                           class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
+                           class="w-full px-3 py-2.5 bg-[#fffde8] text-zinc-900 font-semibold rounded-xl border-2 border-[#f7e3af] text-xs placeholder-zinc-400 focus:outline-none">
                 </div>
                 <div>
-                    <label for="desktop_zip_code" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Zip Code</label>
+                    <label for="desktop_zip_code" class="block text-[10px] font-black text-[#f7e3af] gold-glow uppercase tracking-wider mb-1">Zip Code</label>
                     <input id="desktop_zip_code" type="text" name="zip_code" required autocomplete="postal-code" placeholder="77073"
-                           class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
+                           class="w-full px-3 py-2.5 bg-[#fffde8] text-zinc-900 font-semibold rounded-xl border-2 border-[#f7e3af] text-xs placeholder-zinc-400 focus:outline-none">
                 </div>
             </div>
 
             <div class="grid grid-cols-2 gap-3">
                 <div>
-                    <label for="desktop_gender" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Gender</label>
-                    <select id="desktop_gender" name="gender" class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
+                    <label for="desktop_gender" class="block text-[10px] font-black text-[#f7e3af] gold-glow uppercase tracking-wider mb-1">Gender</label>
+                    <select id="desktop_gender" name="gender" class="w-full px-3 py-2.5 bg-[#fffde8] text-zinc-900 font-semibold rounded-xl border-2 border-[#f7e3af] text-xs focus:outline-none">
                         <option value="">Select</option>
                         <option value="Female">Female</option>
                         <option value="Male">Male</option>
@@ -77,32 +77,35 @@
                     </select>
                 </div>
                 <div>
-                    <label for="desktop_birthday" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Birthdate</label>
+                    <label for="desktop_birthday" class="block text-[10px] font-black text-[#f7e3af] gold-glow uppercase tracking-wider mb-1">Birthdate</label>
                     <input id="desktop_birthday" type="date" name="birthday"
-                           class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-3 py-2 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
+                           class="w-full px-3 py-2.5 bg-[#fffde8] text-zinc-900 font-semibold rounded-xl border-2 border-[#f7e3af] text-xs focus:outline-none">
                 </div>
             </div>
 
             <div>
-                <label for="desktop_password" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Password</label>
+                <label for="desktop_password" class="block text-[10px] font-black text-[#f7e3af] gold-glow uppercase tracking-wider mb-1">Password</label>
                 <input id="desktop_password" type="password" name="password" required autocomplete="new-password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"
-                       class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
+                       class="w-full px-4 py-2.5 bg-[#fffde8] text-zinc-900 font-semibold rounded-xl border-2 border-[#f7e3af] text-xs placeholder-zinc-400 focus:outline-none">
             </div>
 
             <div>
-                <label for="desktop_confirm_password" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Confirm Password</label>
+                <label for="desktop_confirm_password" class="block text-[10px] font-black text-[#f7e3af] gold-glow uppercase tracking-wider mb-1">Confirm Password</label>
                 <input id="desktop_confirm_password" type="password" name="confirm_password" required autocomplete="new-password" placeholder="Re-enter password"
-                       class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
+                       class="w-full px-4 py-2.5 bg-[#fffde8] text-zinc-900 font-semibold rounded-xl border-2 border-[#f7e3af] text-xs placeholder-zinc-400 focus:outline-none">
             </div>
 
-            <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-[#e6c280] via-[#f7e3af] to-[#caa055] text-black font-black uppercase tracking-widest text-xs rounded-xl shadow-md hover:brightness-110 transition">
+            <button type="submit"
+                    style="background-color: #f7e3af !important; color: #000000 !important; font-weight: 900 !important; display: block !important; width: 100% !important; padding: 14px 18px !important; border-radius: 9999px !important; text-align: center !important; letter-spacing: 0.08em !important; font-size: 12px !important; text-transform: uppercase !important; margin-top: 12px !important; border: none !important; white-space: nowrap !important;">
                 Create Account &amp; Return To Booking &#9986;
             </button>
         </form>
 
-        <div class="text-center text-xs text-zinc-400 pt-2 border-t border-zinc-900">
-            Already have an account?
-            <a href="{{ url_for('main.login_desktop') }}" class="text-[#f7e3af] font-bold hover:underline">Sign In Here</a>
+        <div class="text-center pt-4 border-t border-zinc-800/80">
+            <p class="text-xs text-zinc-200">
+                Already have an account?
+                <a href="{{ url_for('main.login_desktop') }}" class="font-extrabold text-white hover:text-[#f7e3af] underline ml-1">Sign In Here</a>
+            </p>
         </div>
 
     </div>
