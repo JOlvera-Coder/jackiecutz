@@ -24,14 +24,69 @@ def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
+_SCHEMA_SYNCED = False
+
 def get_site_settings():
+    global _SCHEMA_SYNCED
+    from sqlalchemy import inspect, text
     from app.models import SiteSettings
     db.create_all()
+
+    if not _SCHEMA_SYNCED:
+        inspector = inspect(db.engine)
+        existing_tables = set(inspector.get_table_names())
+        for table_name, table in db.metadata.tables.items():
+            if table_name not in existing_tables:
+                continue
+            existing_cols = {c['name'] for c in inspector.get_columns(table_name)}
+            for col in table.columns:
+                if col.name not in existing_cols:
+                    t_name = col.type.__class__.__name__.upper()
+                    if 'BOOL' in t_name:
+                        sql_type = 'BOOLEAN DEFAULT FALSE'
+                    elif 'INT' in t_name:
+                        sql_type = 'INTEGER'
+                    elif 'FLOAT' in t_name or 'NUMERIC' in t_name:
+                        sql_type = 'REAL DEFAULT 0.0'
+                    elif 'DATETIME' in t_name or 'TIMESTAMP' in t_name:
+                        sql_type = 'TIMESTAMP'
+                    elif 'TEXT' in t_name:
+                        sql_type = 'TEXT'
+                    else:
+                        length = getattr(col.type, 'length', None) or 255
+                        sql_type = f'VARCHAR({length})'
+                    try:
+                        stmt = f'ALTER TABLE "{table_name}" ADD COLUMN "{col.name}" {sql_type}'
+                        db.session.execute(text(stmt))
+                        db.session.commit()
+                    except Exception as err:
+                        db.session.rollback()
+                        print(f"Column sync note ({table_name}.{col.name}): {err}")
+        _SCHEMA_SYNCED = True
+
     settings = SiteSettings.query.first()
     if not settings:
         settings = SiteSettings()
         db.session.add(settings)
         db.session.commit()
+    else:
+        defaults = {
+            'sun_days': 'SUNDAY', 'sun_time': 'CLOSED', 'sun_note': '',
+            'mon_days': 'MONDAY', 'mon_time': 'CLOSED', 'mon_note': '',
+            'tue_days': 'TUESDAY', 'tue_time': '10:00 AM – 6:00 PM', 'tue_note': '(BY APPOINTMENT)',
+            'wed_days': 'WEDNESDAY', 'wed_time': '10:00 AM – 6:00 PM', 'wed_note': '',
+            'thu_days': 'THURSDAY', 'thu_time': '10:00 AM – 6:00 PM', 'thu_note': '',
+            'fri_days': 'FRIDAY', 'fri_time': '10:00 AM – 7:00 PM', 'fri_note': '',
+            'sat_days': 'SATURDAY', 'sat_time': '10:00 AM – 7:00 PM', 'sat_note': '',
+        }
+        updated = False
+        for field, default_val in defaults.items():
+            if getattr(settings, field, None) is None:
+                setattr(settings, field, default_val)
+                updated = True
+        if updated:
+            db.session.commit()
+
     return settings
 
 # ==========================================
@@ -624,16 +679,13 @@ def update_site_settings():
         return redirect(url_for('main.stylist_dashboard', _anchor='indexmanager'))
 
     settings = get_site_settings()
-    settings.header_subtitle = request.form.get('header_subtitle', settings.header_subtitle).strip()
-    settings.hours_col1_days = request.form.get('hours_col1_days', settings.hours_col1_days).strip()
-    settings.hours_col1_time = request.form.get('hours_col1_time', settings.hours_col1_time).strip()
-    settings.hours_col2_days = request.form.get('hours_col2_days', settings.hours_col2_days).strip()
-    settings.hours_col2_time = request.form.get('hours_col2_time', settings.hours_col2_time).strip()
-    settings.hours_col2_note = request.form.get('hours_col2_note', settings.hours_col2_note).strip()
-    settings.hours_col3_days = request.form.get('hours_col3_days', settings.hours_col3_days).strip()
-    settings.hours_col3_time = request.form.get('hours_col3_time', settings.hours_col3_time).strip()
-    settings.hours_col4_days = request.form.get('hours_col4_days', settings.hours_col4_days).strip()
-    settings.hours_col4_time = request.form.get('hours_col4_time', settings.hours_col4_time).strip()
+    if 'header_subtitle' in request.form:
+        settings.header_subtitle = request.form.get('header_subtitle', '').strip()
+
+    for d in ('sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'):
+        setattr(settings, f'{d}_days', request.form.get(f'{d}_days', getattr(settings, f'{d}_days', '')).strip())
+        setattr(settings, f'{d}_time', request.form.get(f'{d}_time', getattr(settings, f'{d}_time', '')).strip())
+        setattr(settings, f'{d}_note', request.form.get(f'{d}_note', '').strip())
 
     if 'logo_file' in request.files:
         file = request.files['logo_file']
@@ -643,7 +695,7 @@ def update_site_settings():
             settings.logo_url = f'img/uploads/{filename}'
 
     db.session.commit()
-    flash('Header logo and Hours of Operation updated live!', 'success')
+    flash('Header logo and 7-day Hours of Operation updated live!', 'success')
     return redirect(url_for('main.stylist_dashboard', _anchor='indexmanager'))
 
 

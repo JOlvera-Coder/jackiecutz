@@ -47,7 +47,7 @@
         </div>
     </header>
 
-    <!-- SECTION 1: WEEKLY HOURS & AVAILABILITY -->
+<!-- SECTION 1: WEEKLY HOURS & AVAILABILITY -->
     <section id="hours-section" class="bg-black border border-[#e6c280]/40 rounded-3xl p-5 shadow-[0_0_20px_rgba(230,194,128,0.12)] space-y-3">
         <div class="flex items-center justify-between border-b border-zinc-900 pb-2">
             <span class="text-xs font-black uppercase text-[#f7e3af] tracking-widest">
@@ -55,26 +55,30 @@
             </span>
             <span class="text-[10px] text-zinc-500 font-mono tracking-wider">Houston, TX (Central Time)</span>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+
+        {% set public_days = [
+            {'key': 'sun', 'days': 'SUNDAY', 'time': 'CLOSED', 'note': ''},
+            {'key': 'mon', 'days': 'MONDAY', 'time': 'CLOSED', 'note': ''},
+            {'key': 'tue', 'days': 'TUESDAY', 'time': '10:00 AM – 6:00 PM', 'note': '(BY APPOINTMENT)'},
+            {'key': 'wed', 'days': 'WEDNESDAY', 'time': '10:00 AM – 6:00 PM', 'note': ''},
+            {'key': 'thu', 'days': 'THURSDAY', 'time': '10:00 AM – 6:00 PM', 'note': ''},
+            {'key': 'fri', 'days': 'FRIDAY', 'time': '10:00 AM – 7:00 PM', 'note': ''},
+            {'key': 'sat', 'days': 'SATURDAY', 'time': '10:00 AM – 7:00 PM', 'note': ''}
+        ] %}
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 text-center">
+            {% for d in public_days %}
+            {% set day_title = (settings|attr(d.key ~ '_days')) if (settings and (settings|attr(d.key ~ '_days'))) else d.days %}
+            {% set day_time = (settings|attr(d.key ~ '_time')) if (settings and (settings|attr(d.key ~ '_time'))) else d.time %}
+            {% set day_note = (settings|attr(d.key ~ '_note')) if (settings and (settings|attr(d.key ~ '_note')) is not none) else d.note %}
             <div class="bg-[#fffee0] p-3 rounded-2xl border border-zinc-800 flex flex-col justify-center">
-                <p class="text-[11px] font-black uppercase text-black">{{ settings.hours_col1_days if (settings and settings.hours_col1_days) else 'Sunday – Monday' }}</p>
-                <p class="text-xs font-bold text-red-700 mt-0.5 uppercase tracking-wider">{{ settings.hours_col1_time if (settings and settings.hours_col1_time) else 'Closed' }}</p>
-            </div>
-            <div class="bg-[#fffee0] p-3 rounded-2xl border border-zinc-800 flex flex-col justify-center">
-                <p class="text-[11px] font-black uppercase text-black">{{ settings.hours_col2_days if (settings and settings.hours_col2_days) else 'Tuesday' }}</p>
-                <p class="text-xs font-bold text-black mt-0.5">{{ settings.hours_col2_time if (settings and settings.hours_col2_time) else '10:00 AM – 6:00 PM' }}</p>
-                {% if not settings or settings.hours_col2_note %}
-                <p class="text-[9px] text-zinc-600 font-semibold uppercase tracking-wider">{{ settings.hours_col2_note if settings else '(By Appointment)' }}</p>
+                <p class="text-[11px] font-black uppercase text-black">{{ day_title }}</p>
+                <p class="text-xs font-bold mt-0.5 {{ 'text-red-700 uppercase tracking-wider' if 'CLOSED' in (day_time|upper) else 'text-black' }}">{{ day_time }}</p>
+                {% if day_note %}
+                <p class="text-[9px] text-zinc-600 font-semibold uppercase tracking-wider mt-0.5">{{ day_note }}</p>
                 {% endif %}
             </div>
-            <div class="bg-[#fffee0] p-3 rounded-2xl border border-zinc-800 flex flex-col justify-center">
-                <p class="text-[11px] font-black uppercase text-black">{{ settings.hours_col3_days if (settings and settings.hours_col3_days) else 'Wednesday – Thursday' }}</p>
-                <p class="text-xs font-bold text-black mt-0.5">{{ settings.hours_col3_time if (settings and settings.hours_col3_time) else '10:00 AM – 6:00 PM' }}</p>
-            </div>
-            <div class="bg-[#fffee0] p-3 rounded-2xl border border-zinc-800 flex flex-col justify-center">
-                <p class="text-[11px] font-black uppercase text-black">{{ settings.hours_col4_days if (settings and settings.hours_col4_days) else 'Friday – Saturday' }}</p>
-                <p class="text-xs font-bold text-black mt-0.5">{{ settings.hours_col4_time if (settings and settings.hours_col4_time) else '10:00 AM – 7:00 PM' }}</p>
-            </div>
+            {% endfor %}
         </div>
     </section>
 
