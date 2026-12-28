@@ -15,7 +15,7 @@ class User(UserMixin, db.Model):
     city = db.Column(db.String(50), default='Houston')
     gender = db.Column(db.String(30), nullable=True)
     birthdate = db.Column(db.String(20), nullable=True)
-    password_hash = db.Column(db.String(128))
+    password_hash = db.Column(db.Text)
     source_channel = db.Column(db.String(50), default='App')
     
     # ROLE & VERIFICATION FIELDS

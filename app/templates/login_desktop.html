@@ -1,20 +1,22 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="min-h-screen bg-black text-white p-6 flex flex-col items-center justify-center">
-    <div class="w-full max-w-md bg-zinc-950 border border-[#e6c280]/40 rounded-3xl p-8 space-y-6 shadow-[0_0_30px_rgba(230,194,128,0.15)]">
-        
+<div class="bg-black text-white px-4 pt-4 pb-10 flex flex-col items-center">
+    <div class="w-full max-w-md bg-zinc-950 border border-[#e6c280]/40 rounded-3xl p-6 space-y-4 shadow-[0_0_30px_rgba(230,194,128,0.15)]">
+
         <!-- BACK TO DESKTOP INDEX BUTTON -->
-        <div class="border-b border-zinc-900 pb-4">
-            <a href="{{ url_for('main.index') }}#booking-section" class="inline-flex items-center gap-2 text-xs font-black uppercase tracking-widest text-[#f7e3af] hover:underline">
-                ← Back to Main Website
+        <div class="flex items-center justify-between border-b border-zinc-900 pb-3">
+            <a href="{{ url_for('main.index') }}#booking-section" class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest text-[#f7e3af] hover:underline">
+                &larr; Back to Main Website
             </a>
+            <span id="role-badge" class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#f7e3af]/15 text-[#f7e3af] border border-[#f7e3af]/30">
+                Client
+            </span>
         </div>
 
-        <div class="text-center space-y-2">
-            <img src="{{ url_for('static', filename='img/card_bg.jpg') }}" alt="Jackiecutz Logo" class="h-16 mx-auto object-contain">
-            <h2 class="text-base font-black uppercase tracking-widest text-[#f7e3af]">Client Sign In</h2>
-            <p class="text-xs text-zinc-400">Sign in to complete your appointment reservation</p>
+        <div class="text-center space-y-1">
+            <h2 class="text-base font-black uppercase tracking-widest text-[#f7e3af]">Account Sign In</h2>
+            <p id="role-subtitle" class="text-xs text-zinc-400">Sign in to complete your appointment reservation</p>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -27,29 +29,79 @@
             {% endif %}
         {% endwith %}
 
-        <form method="POST" action="{{ url_for('main.login_desktop') }}" class="space-y-4">
-            <div>
-                <label class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Username, Email, or Phone</label>
-                <input type="text" name="login_identifier" required placeholder="Enter credentials"
-                       class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-black font-semibold focus:outline-none">
+        <form id="login-desktop-form" method="POST" action="{{ url_for('main.login_desktop') }}" autocomplete="on" class="space-y-4">
+            <input type="hidden" id="user_role" name="user_role" value="client">
+
+            <!-- ROLE TOGGLE: CLIENT / STYLIST / ADMIN -->
+            <div class="grid grid-cols-3 gap-2" role="group" aria-label="Account role">
+                <button type="button" data-role="client" data-label="Client" data-subtitle="Sign in to complete your appointment reservation" data-cta="Sign In &amp; Continue Booking &#9986;"
+                        class="role-btn py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-[#f7e3af] bg-[#f7e3af] text-black transition">
+                    Client
+                </button>
+                <button type="button" data-role="stylist" data-label="Stylist" data-subtitle="Sign in to open your stylist portal" data-cta="Sign In to Stylist Portal"
+                        class="role-btn py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-[#f7e3af]/40 bg-zinc-900 text-[#f7e3af] transition">
+                    Stylist
+                </button>
+                <button type="button" data-role="admin" data-label="Admin" data-subtitle="Sign in to the Admin Dashboard" data-cta="Sign In to Admin Dashboard"
+                        class="role-btn py-2 rounded-xl text-xs font-black uppercase tracking-wider border border-[#f7e3af]/40 bg-zinc-900 text-[#f7e3af] transition">
+                    Admin
+                </button>
             </div>
 
             <div>
-                <label class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Password</label>
-                <input type="password" name="password" required placeholder="••••••••"
-                       class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-black font-semibold focus:outline-none">
+                <label for="desktop_login_identifier" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Username, Email, or Phone</label>
+                <input id="desktop_login_identifier" type="text" name="login_identifier" required autocomplete="username" placeholder="Enter username, email, or phone"
+                       class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
             </div>
 
-            <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-[#e6c280] via-[#f7e3af] to-[#caa055] text-black font-black uppercase tracking-widest text-xs rounded-xl shadow-md hover:brightness-110 transition">
-                Sign In & Continue Booking ✂️
+            <div>
+                <label for="desktop_password" class="block text-[11px] font-bold uppercase text-zinc-400 tracking-wider mb-1">Password</label>
+                <input id="desktop_password" type="password" name="password" required autocomplete="current-password" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;"
+                       class="w-full bg-[#fffee0] border border-zinc-800 rounded-xl px-4 py-2.5 text-xs text-black font-semibold focus:outline-none focus:ring-2 focus:ring-[#f7e3af]">
+            </div>
+
+            <div class="flex items-center justify-between text-xs pt-0.5">
+                <label class="flex items-center gap-2 text-zinc-300 cursor-pointer">
+                    <input type="checkbox" name="remember" checked class="rounded bg-zinc-900 border-[#f7e3af]">
+                    Remember Me
+                </label>
+                <a href="{{ url_for('main.forgot_password') }}" class="text-[#f7e3af] font-semibold hover:underline">
+                    Forgot Password?
+                </a>
+            </div>
+
+            <button id="role-submit-btn" type="submit" class="w-full py-3.5 bg-gradient-to-r from-[#e6c280] via-[#f7e3af] to-[#caa055] text-black font-black uppercase tracking-widest text-xs rounded-xl shadow-md hover:brightness-110 transition">
+                Sign In &amp; Continue Booking &#9986;
             </button>
         </form>
 
         <div class="text-center text-xs text-zinc-400 pt-2 border-t border-zinc-900">
-            Don't have an account? 
+            Don't have an account?
             <a href="{{ url_for('main.register_desktop') }}" class="text-[#f7e3af] font-bold hover:underline">Register Here</a>
         </div>
 
     </div>
 </div>
+
+<script>
+document.querySelectorAll('.role-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+        const role = btn.dataset.role;
+        document.getElementById('user_role').value = role;
+        document.getElementById('role-badge').textContent = btn.dataset.label;
+        document.getElementById('role-subtitle').textContent = btn.dataset.subtitle;
+        document.getElementById('role-submit-btn').innerHTML = btn.dataset.cta;
+
+        document.querySelectorAll('.role-btn').forEach((el) => {
+            const active = el === btn;
+            el.classList.toggle('bg-[#f7e3af]', active);
+            el.classList.toggle('text-black', active);
+            el.classList.toggle('border-[#f7e3af]', active);
+            el.classList.toggle('bg-zinc-900', !active);
+            el.classList.toggle('text-[#f7e3af]', !active);
+            el.classList.toggle('border-[#f7e3af]/40', !active);
+        });
+    });
+});
+</script>
 {% endblock %}
