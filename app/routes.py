@@ -195,15 +195,24 @@ def register():
         username = request.form.get('username', '').strip()
         phone = request.form.get('phone', '').strip()
         email = request.form.get('email', '').strip()
-        password = request.form.get('password')
+        password = request.form.get('password') or ''
         zip_code = request.form.get('zip_code', '').strip()
         gender = request.form.get('gender')
         birthday = request.form.get('birthday')
+        confirm_password = request.form.get('confirm_password')
+
+        if not password:
+            flash('Please enter a password.', 'danger')
+            return render_template('register.html')
+
+        if confirm_password is not None and password != confirm_password:
+            flash('Passwords do not match. Please try again.', 'danger')
+            return render_template('register.html')
 
         existing_user = User.query.filter(
-            (User.email == email) | 
-            (User.phone == phone) | 
-            (User.username == username)
+            (func.lower(User.email) == email.lower()) |
+            (User.phone == phone) |
+            (func.lower(User.username) == username.lower())
         ).first()
 
         if existing_user:
@@ -246,13 +255,24 @@ def register_desktop():
         username = request.form.get('username', '').strip()
         phone = request.form.get('phone', '').strip()
         email = request.form.get('email', '').strip()
-        password = request.form.get('password')
+        password = request.form.get('password') or ''
+        confirm_password = request.form.get('confirm_password')
         zip_code = request.form.get('zip_code', '').strip()
+        gender = request.form.get('gender')
+        birthday = request.form.get('birthday')
+
+        if not password:
+            flash('Please enter a password.', 'danger')
+            return render_template('register_desktop.html')
+
+        if confirm_password is not None and password != confirm_password:
+            flash('Passwords do not match. Please try again.', 'danger')
+            return render_template('register_desktop.html')
 
         existing_user = User.query.filter(
-            (User.email == email) | 
-            (User.phone == phone) | 
-            (User.username == username)
+            (func.lower(User.email) == email.lower()) |
+            (User.phone == phone) |
+            (func.lower(User.username) == username.lower())
         ).first()
 
         if existing_user:
@@ -267,6 +287,8 @@ def register_desktop():
             phone=phone,
             email=email,
             zip_code=zip_code,
+            gender=gender,
+            birthdate=birthday,
             password_hash=generate_password_hash(password),
             is_stylist=False
         )
