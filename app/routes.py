@@ -121,39 +121,43 @@ def login():
     if request.method == 'POST':
         identifier = request.form.get('login_identifier', '').strip()
         password = request.form.get('password', '')
+        remember = bool(request.form.get('remember'))
         user_role = request.form.get('user_role', 'client')
+        ident_lower = identifier.lower()
+        digits_only = ''.join(ch for ch in identifier if ch.isdigit())
 
-        user = User.query.filter(
-            (User.username == identifier) |
-            (User.email == identifier) |
-            (User.phone == identifier)
-        ).first()
+        filters = [
+            func.lower(User.username) == ident_lower,
+            func.lower(User.email) == ident_lower,
+            User.phone == identifier,
+        ]
+        if digits_only:
+            filters.append(User.phone == digits_only)
+
+        user = User.query.filter(or_(*filters)).first()
 
         if user and user.password_hash and check_password_hash(user.password_hash, password):
             if user_role == 'admin':
                 if getattr(user, 'is_admin', False) or getattr(user, 'is_stylist', False):
-                    login_user(user)
+                    login_user(user, remember=remember)
                     flash('Welcome to the Admin Dashboard!', 'success')
                     return redirect(url_for('main.stylist_dashboard'))
-                else:
-                    flash('Unauthorized admin access attempt.', 'danger')
-                    return render_template('login.html')
+                flash('Unauthorized admin access attempt.', 'danger')
+                return render_template('login.html')
 
-            elif user_role == 'stylist':
+            if user_role == 'stylist':
                 if getattr(user, 'is_stylist', False) or getattr(user, 'is_admin', False):
-                    login_user(user)
+                    login_user(user, remember=remember)
                     flash(f'Welcome back, {user.first_name or "Stylist"}!', 'success')
                     return redirect(url_for('main.stylist_portal', staff_id=user.id))
-                else:
-                    flash('Account is not registered as a stylist.', 'danger')
-                    return render_template('login.html')
+                flash('Account is not registered as a stylist.', 'danger')
+                return render_template('login.html')
 
-            else:
-                login_user(user)
-                flash('Login successful!', 'success')
-                return redirect(url_for('main.customer_portal'))
-        else:
-            flash('Invalid credentials. Please try again.', 'danger')
+            login_user(user, remember=remember)
+            flash('Login successful!', 'success')
+            return redirect(url_for('main.customer_portal'))
+
+        flash('Invalid credentials. Please try again.', 'danger')
 
     return render_template('login.html')
 
@@ -316,6 +320,46 @@ def register_desktop():
 
 @main_bp.route('/forgot_password', methods=['GET', 'POST'])
 def forgot_password():
+    if request.method == 'POST':
+        identifier = request.form.get('reset_identifier', '').strip()
+        birthdate = (request.form.get('birthdate') or '').strip()
+        new_password = request.form.get('new_password') or ''
+        confirm_new_password = request.form.get('confirm_new_password') or ''
+
+        if not identifier or not birthdate or not new_password:
+            flash('Please fill out all required fields.', 'danger')
+            return render_template('forgot_password.html')
+
+        if new_password != confirm_new_password:
+            flash('New passwords do not match.', 'danger')
+            return render_template('forgot_password.html')
+
+        ident_lower = identifier.lower()
+        digits_only = ''.join(ch for ch in identifier if ch.isdigit())
+        filters = [
+            func.lower(User.username) == ident_lower,
+            func.lower(User.email) == ident_lower,
+            User.phone == identifier,
+        ]
+        if digits_only:
+            filters.append(User.phone == digits_only)
+
+        user = User.query.filter(or_(*filters)).first()
+        stored_birthdate = str(getattr(user, 'birthdate', '') or '').strip()
+
+        if not user or not stored_birthdate or stored_birthdate != birthdate:
+            flash('Could not verify account details. Please check your info and birthdate.', 'danger')
+            return render_template('forgot_password.html')
+
+        user.password_hash = generate_password_hash(new_password)
+        try:
+            db.session.commit()
+            flash('Password updated. You can now sign in.', 'success')
+            return redirect(url_for('main.login_desktop'))
+        except Exception:
+            db.session.rollback()
+            flash('Unable to update password right now. Please try again.', 'danger')
+
     return render_template('forgot_password.html')
 
 
